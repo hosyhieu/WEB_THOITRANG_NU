@@ -1,0 +1,480 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Hiền Hậu — Thời Trang Nữ Cao Cấp</title>
+
+    <!-- Google Fonts hỗ trợ đầy đủ Tiếng Việt -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Great+Vibes&family=Playfair+Display:ital,wght@0,500;0,600;1,500&display=swap"
+          rel="stylesheet" />
+
+    <!-- Stylesheet của Header -->
+    <link rel="stylesheet" href="./Header.css" />
+
+    <style>
+        body {
+            margin: 0;
+            background-color: #FAF8F6;
+            font-family: 'Be Vietnam Pro', sans-serif;
+            color: #222222;
+        }
+
+        /* Demo Hero phía dưới để kiểm tra hiệu ứng Dropdown & Sticky Header */
+        .demo-hero {
+            max-width: 1320px;
+            margin: 40px auto;
+            padding: 80px 32px;
+            background: linear-gradient(135deg, #FFFFFF 0%, #F8F3F0 100%);
+            border: 1px solid #EFEAE6;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .demo-hero__eyebrow {
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 0.22em;
+            text-transform: uppercase;
+            color: #4B0F15;
+            margin-bottom: 14px;
+        }
+
+        .demo-hero__title {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(28px, 4vw, 46px);
+            font-weight: 500;
+            color: #222222;
+            margin: 0 0 14px;
+        }
+
+        .demo-hero__desc {
+            font-size: 14.5px;
+            color: #666666;
+            max-width: 520px;
+            margin: 0 auto;
+            line-height: 1.65;
+        }
+    </style>
+
+    <!-- React 18 & Babel Standalone để mở chạy thử trực tiếp ngay trên trình duyệt -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+    const { useState } = React;
+
+    /* Bộ Lucide Icons nét mảnh chuẩn SVG */
+    const IconPhone = ({ size = 14, strokeWidth = 1.8 }) => (
+      <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round">
+        <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
+      </svg>
+    );
+
+    const IconMapPin = ({ size = 14, strokeWidth = 1.8 }) => (
+      <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round">
+        <path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0" />
+        <circle cx="12" cy="10" r="3" />
+      </svg>
+    );
+
+    const IconSearch = ({ size = 17, strokeWidth = 1.5 }) => (
+      <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round">
+        <circle cx="11" cy="11" r="8" />
+        <path d="m21 21-4.3-4.3" />
+      </svg>
+    );
+
+    const IconChevronDown = ({ size = 14, strokeWidth = 1.5, className = '', style }) => (
+      <svg className={className} style={style} width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round">
+        <path d="m6 9 6 6 6-6" />
+      </svg>
+    );
+
+    const IconHeart = ({ size = 19, strokeWidth = 1.5 }) => (
+      <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round">
+        <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />
+      </svg>
+    );
+
+    const IconUser = ({ size = 19, strokeWidth = 1.5 }) => (
+      <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round">
+        <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
+        <circle cx="12" cy="7" r="4" />
+      </svg>
+    );
+
+    const IconShoppingBag = ({ size = 19, strokeWidth = 1.5 }) => (
+      <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round">
+        <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z" />
+        <path d="M3 6h18" />
+        <path d="M16 10a4 4 0 0 1-8 0" />
+      </svg>
+    );
+
+    const IconMenu = ({ size = 22, strokeWidth = 1.5 }) => (
+      <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round">
+        <line x1="4" x2="20" y1="12" y2="12" />
+        <line x1="4" x2="20" y1="6" y2="6" />
+        <line x1="4" x2="20" y1="18" y2="18" />
+      </svg>
+    );
+
+    const IconX = ({ size = 20, strokeWidth = 1.5 }) => (
+      <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round">
+        <path d="M18 6 6 18" />
+        <path d="m6 6 12 12" />
+      </svg>
+    );
+
+    const GiftBoxIcon = () => (
+      <svg className="hh-nav__gift-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <rect x="3" y="8" width="18" height="4" rx="1" stroke="#E53935" strokeWidth="1.7" fill="#FFF5F5" />
+        <path d="M5 12V19C5 20.1046 5.89543 21 7 21H17C18.1046 21 19 20.1046 19 19V12" stroke="#E53935" strokeWidth="1.7" strokeLinecap="round" />
+        <path d="M12 8V21" stroke="#F59E0B" strokeWidth="1.8" strokeLinecap="round" />
+        <path d="M12 8H7.5C6.11929 8 5 6.88071 5 5.5C5 4.11929 6.11929 3 7.5 3C10 3 12 8 12 8Z" stroke="#F59E0B" strokeWidth="1.7" strokeLinejoin="round" />
+        <path d="M12 8H16.5C17.8807 8 19 6.88071 19 5.5C19 4.11929 17.8807 3 16.5 3C14 3 12 8 12 8Z" stroke="#F59E0B" strokeWidth="1.7" strokeLinejoin="round" />
+      </svg>
+    );
+
+    const NAV_ITEMS = [
+      { id: 'home', label: 'TRANG CHỦ', href: '#' },
+      {
+        id: 'new',
+        label: 'MỚI',
+        href: '#moi',
+        dropdown: [
+          { label: 'Hàng Mới Về Trong Tuần', href: '#new-week', tag: 'New' },
+          { label: 'Đầm Thiết Kế Cao Cấp', href: '#silk-dress' },
+          { label: 'Áo Kiểu & Sơ Mi Lụa', href: '#silk-blouse' },
+          { label: 'Chân Váy & Quần Âu', href: '#skirts' },
+        ],
+      },
+      {
+        id: 'collections',
+        label: 'BỘ SƯU TẬP',
+        href: '#bo-suu-tap',
+        dropdown: [
+          { label: 'Nàng Thơ Á Đông 2026', href: '#muse-2026', tag: 'Hot' },
+          { label: 'Velvet Wine — Thu Đông', href: '#velvet-wine' },
+          { label: 'Minimalist Chic Công Sở', href: '#office-chic' },
+          { label: 'Dạ Tiệc & Sự Kiện', href: '#evening-gown' },
+        ],
+      },
+      {
+        id: 'news',
+        label: 'TIN TỨC THỜI TRANG',
+        href: '#tin-tuc',
+        dropdown: [
+          { label: 'Xu Hướng Thời Trang Nữ', href: '#trends' },
+          { label: 'Bí Quyết Phối Đồ Thanh Lịch', href: '#styling' },
+          { label: 'Lookbook Thương Hiệu', href: '#lookbook' },
+        ],
+      },
+      {
+        id: 'help',
+        label: 'TRỢ GIÚP',
+        href: '#tro-giup',
+        dropdown: [
+          { label: 'Hướng Dẫn Chọn Size', href: '#size-guide' },
+          { label: 'Chính Sách Đổi Trả 15 Ngày', href: '#return-policy' },
+          { label: 'Khách Hàng Thân Thiết VIP', href: '#vip' },
+          { label: 'Liên Hệ Chăm Sóc Khách Hàng', href: '#contact' },
+        ],
+      },
+      {
+        id: 'bestseller',
+        label: 'BÁN CHẠY',
+        href: '#ban-chay',
+        isHighlight: true,
+      },
+    ];
+
+    function Header({ wishlistCount = 0, cartCount = 0 }) {
+      const [searchQuery, setSearchQuery] = useState('');
+      const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+      const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
+      const [expandedMenu, setExpandedMenu] = useState(null);
+
+      const handleSearchSubmit = (e) => {
+        e.preventDefault();
+        if (searchQuery.trim()) {
+          alert(`Đang tìm kiếm: "${searchQuery.trim()}"`);
+        }
+      };
+
+      return (
+        <>
+          <header className="hh-header">
+            <div className="hh-header__container">
+              {/* Mobile Left: Hamburger */}
+              <div className="hh-mobile-left">
+                <button
+                  type="button"
+                  className="hh-mobile-icon-btn"
+                  onClick={() => setMobileMenuOpen(true)}
+                  aria-label="Mở menu danh mục"
+                >
+                  <IconMenu />
+                </button>
+              </div>
+
+              {/* Cột Trái: Logo */}
+              <a href="#" className="hh-logo" aria-label="Hiền Hậu Thời Trang Nữ">
+                <span className="hh-logo__text">Hiền Hậu</span>
+              </a>
+
+              {/* Cột Giữa: Chia 2 hàng */}
+              <div className="hh-center">
+                <div className="hh-utility">
+                  <a href="tel:0905749793" className="hh-utility__item">
+                    <span className="hh-utility__icon-circle">
+                      <IconPhone />
+                    </span>
+                    <span className="hh-utility__label">HOTLINE:</span>
+                    <span className="hh-utility__phone">090 574 9793</span>
+                  </a>
+
+                  <a href="#he-thong-cua-hang" className="hh-utility__item">
+                    <span className="hh-utility__icon-circle">
+                      <IconMapPin />
+                    </span>
+                    <span className="hh-utility__label">HỆ THỐNG CỬA HÀNG</span>
+                  </a>
+
+                  <form className="hh-search" onSubmit={handleSearchSubmit} role="search">
+                    <input
+                      type="text"
+                      className="hh-search__input"
+                      placeholder="Tìm sản phẩm..."
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                      aria-label="Tìm sản phẩm"
+                    />
+                    <button type="submit" className="hh-search__btn" aria-label="Tìm kiếm">
+                      <IconSearch />
+                    </button>
+                  </form>
+                </div>
+
+                <nav className="hh-nav" aria-label="Danh mục chính">
+                  <ul className="hh-nav__list">
+                    {NAV_ITEMS.map((item) => (
+                      <li key={item.id} className="hh-nav__item">
+                        <a
+                          href={item.href}
+                          className={`hh-nav__link ${item.isHighlight ? 'hh-nav__link--highlight' : ''}`}
+                        >
+                          {item.isHighlight && <GiftBoxIcon />}
+                          <span>{item.label}</span>
+                          {item.dropdown && <IconChevronDown className="hh-nav__chevron" />}
+                        </a>
+
+                        {item.dropdown && (
+                          <ul className="hh-dropdown">
+                            {item.dropdown.map((sub) => (
+                              <li key={sub.label}>
+                                <a href={sub.href} className="hh-dropdown__link">
+                                  <span>{sub.label}</span>
+                                  {sub.tag && <span className="hh-dropdown__tag">{sub.tag}</span>}
+                                </a>
+                              </li>
+                            ))}
+                          </ul>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                </nav>
+              </div>
+
+              {/* Cột Phải: Nhóm Action Icons */}
+              <div className="hh-actions">
+                <a href="#yeu-thich" className="hh-action">
+                  <span className="hh-action__circle">
+                    <IconHeart />
+                    <span className="hh-action__badge">{wishlistCount}</span>
+                  </span>
+                  <span className="hh-action__label">YÊU THÍCH</span>
+                </a>
+
+                <a href="#tai-khoan" className="hh-action">
+                  <span className="hh-action__circle">
+                    <IconUser />
+                  </span>
+                  <span className="hh-action__label">TÀI KHOẢN</span>
+                </a>
+
+                <a href="#gio-hang" className="hh-action">
+                  <span className="hh-action__circle">
+                    <IconShoppingBag />
+                    <span className="hh-action__badge">{cartCount}</span>
+                  </span>
+                  <span className="hh-action__label">GIỎ HÀNG</span>
+                </a>
+              </div>
+
+              {/* Mobile Right: Tìm kiếm + Giỏ hàng */}
+              <div className="hh-mobile-right">
+                <button
+                  type="button"
+                  className="hh-mobile-icon-btn"
+                  onClick={() => setMobileSearchOpen((p) => !p)}
+                  aria-label="Mở thanh tìm kiếm"
+                >
+                  <IconSearch size={20} />
+                </button>
+                <a href="#gio-hang" className="hh-mobile-icon-btn hh-mobile-icon-btn--cart" aria-label="Giỏ hàng">
+                  <IconShoppingBag size={19} />
+                  <span className="hh-action__badge">{cartCount}</span>
+                </a>
+              </div>
+            </div>
+
+            {/* Mobile Search Bar */}
+            <div className={`hh-mobile-search-bar ${mobileSearchOpen ? 'is-open' : ''}`}>
+              <form className="hh-search" onSubmit={handleSearchSubmit} role="search">
+                <input
+                  type="text"
+                  className="hh-search__input"
+                  placeholder="Tìm sản phẩm..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                />
+                <button type="submit" className="hh-search__btn" aria-label="Tìm kiếm">
+                  <IconSearch />
+                </button>
+              </form>
+            </div>
+          </header>
+
+          {/* Mobile Drawer */}
+          <div
+            className={`hh-drawer-backdrop ${mobileMenuOpen ? 'is-open' : ''}`}
+            onClick={() => setMobileMenuOpen(false)}
+          />
+          <aside className={`hh-drawer ${mobileMenuOpen ? 'is-open' : ''}`}>
+            <div className="hh-drawer__header">
+              <span className="hh-logo__text" style={{ fontSize: '32px' }}>Hiền Hậu</span>
+              <button
+                type="button"
+                className="hh-mobile-icon-btn"
+                onClick={() => setMobileMenuOpen(false)}
+                aria-label="Đóng menu"
+              >
+                <IconX />
+              </button>
+            </div>
+
+            <div className="hh-drawer__body">
+              <ul className="hh-drawer__nav">
+                {NAV_ITEMS.map((item) => {
+                  const isExpanded = expandedMenu === item.id;
+                  return (
+                    <li key={item.id} className="hh-drawer__item">
+                      <div className="hh-drawer__row">
+                        <a
+                          href={item.href}
+                          className={`hh-drawer__link ${item.isHighlight ? 'hh-drawer__link--highlight' : ''}`}
+                          onClick={() => !item.dropdown && setMobileMenuOpen(false)}
+                        >
+                          {item.isHighlight && <GiftBoxIcon />}
+                          <span>{item.label}</span>
+                        </a>
+                        {item.dropdown && (
+                          <button
+                            type="button"
+                            className="hh-drawer__expand-btn"
+                            onClick={() => setExpandedMenu(isExpanded ? null : item.id)}
+                            aria-label={`Mở rộng ${item.label}`}
+                          >
+                            <IconChevronDown
+                              size={16}
+                              style={{
+                                transform: isExpanded ? 'rotate(180deg)' : 'rotate(0)',
+                                transition: 'transform 0.25s ease',
+                              }}
+                            />
+                          </button>
+                        )}
+                      </div>
+
+                      {item.dropdown && isExpanded && (
+                        <ul className="hh-drawer__submenu">
+                          {item.dropdown.map((sub) => (
+                            <li key={sub.label}>
+                              <a
+                                href={sub.href}
+                                className="hh-drawer__sublink"
+                                onClick={() => setMobileMenuOpen(false)}
+                              >
+                                {sub.label}
+                              </a>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+
+            <div className="hh-drawer__footer">
+              <div className="hh-drawer__quick-actions">
+                <a href="#yeu-thich" className="hh-drawer__quick-link">
+                  <IconHeart size={15} />
+                  <span>Yêu thích ({wishlistCount})</span>
+                </a>
+                <a href="#tai-khoan" className="hh-drawer__quick-link">
+                  <IconUser size={15} />
+                  <span>Tài khoản</span>
+                </a>
+              </div>
+
+              <a href="tel:0905749793" className="hh-utility__item">
+                <span className="hh-utility__icon-circle">
+                  <IconPhone size={13} />
+                </span>
+                <span className="hh-utility__label">HOTLINE:</span>
+                <span className="hh-utility__phone" style={{ fontSize: '14px' }}>090 574 9793</span>
+              </a>
+
+              <a href="#he-thong-cua-hang" className="hh-utility__item">
+                <span className="hh-utility__icon-circle">
+                  <IconMapPin size={13} />
+                </span>
+                <span className="hh-utility__label">HỆ THỐNG CỬA HÀNG</span>
+              </a>
+            </div>
+          </aside>
+        </>
+      );
+    }
+
+    function App() {
+      return (
+        <div>
+          <Header wishlistCount={0} cartCount={0} />
+          <main className="demo-hero">
+            <div className="demo-hero__eyebrow">New Collection 2026</div>
+            <h1 className="demo-hero__title">Vẻ Đẹp Tinh Giản &amp; Thanh Lịch</h1>
+            <p className="demo-hero__desc">
+              Rê chuột vào các mục menu có mũi tên để xem hiệu ứng Dropdown, hoặc thu nhỏ cửa sổ trình duyệt xuống dưới 1024px để trải nghiệm giao diện Mobile.
+            </p>
+          </main>
+        </div>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+    </script>
+</body>
+</html>
