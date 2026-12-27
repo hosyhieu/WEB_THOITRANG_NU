@@ -1,4 +1,4 @@
-﻿import React, { useState } from 'react';
+﻿import React, { useState, useEffect, useRef } from 'react';
 import {
   Phone,
   MapPin,
@@ -10,7 +10,7 @@ import {
   Menu,
   X,
 } from 'lucide-react';
-import './Header.css';
+import './header.css';
 
 const NAV_ITEMS = [
   { id: 'home', label: 'TRANG CHỦ', href: '#' },
@@ -114,6 +114,62 @@ export default function Header({
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
   const [expandedMenu, setExpandedMenu] = useState(null);
+  const [isScrolled, setIsScrolled] = useState(false);
+  const headerRef = useRef(null);
+
+  useEffect(() => {
+    let ticking = false;
+
+    // Đo chính xác chiều cao ban đầu của Header để gán bù trừ padding-top cho body
+    const syncHeaderOffset = () => {
+      if (!headerRef.current) return;
+      if (window.innerWidth >= 1024 && !headerRef.current.classList.contains('is-scrolled')) {
+        document.documentElement.style.setProperty(
+          '--hh-header-offset-desktop',
+          `${headerRef.current.offsetHeight}px`
+        );
+      }
+    };
+
+    const updateScrollState = () => {
+      const currentScrollY = window.scrollY || window.pageYOffset;
+
+      // Vùng trễ Hysteresis (bật khi > 60px, tắt khi < 20px) + chỉ kích hoạt trên Desktop (>= 1024px)
+      if (window.innerWidth < 1024) {
+        setIsScrolled(false);
+      } else {
+        setIsScrolled((prev) => {
+          if (!prev && currentScrollY > 60) return true;
+          if (prev && currentScrollY < 20) return false;
+          return prev;
+        });
+      }
+      ticking = false;
+    };
+
+    const onScroll = () => {
+      if (!ticking) {
+        window.requestAnimationFrame(updateScrollState);
+        ticking = true;
+      }
+    };
+
+    const onResize = () => {
+      syncHeaderOffset();
+      updateScrollState();
+    };
+
+    syncHeaderOffset();
+    updateScrollState();
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onResize, { passive: true });
+
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onResize);
+    };
+  }, []);
 
   const handleSearchSubmit = (e) => {
     e.preventDefault();
@@ -128,7 +184,10 @@ export default function Header({
 
   return (
     <>
-      <header className="hh-header">
+      <header
+        ref={headerRef}
+        className={`hh-header ${isScrolled ? 'is-scrolled' : ''}`}
+      >
         <div className="hh-header__container">
           {/* MOBILE LEFT: HAMBURGER (< 1024px) */}
           <div className="hh-mobile-left">

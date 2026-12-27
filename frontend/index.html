@@ -12,7 +12,7 @@
           rel="stylesheet" />
 
     <!-- Stylesheet của Header -->
-    <link rel="stylesheet" href="./Header.css" />
+    <link rel="stylesheet" href="./header.css" />
 
     <style>
         body {
@@ -25,7 +25,7 @@
         /* Demo Hero phía dưới để kiểm tra hiệu ứng Dropdown & Sticky Header */
         .demo-hero {
             max-width: 1320px;
-            margin: 40px auto;
+            margin: 32px auto;
             padding: 80px 32px;
             background: linear-gradient(135deg, #FFFFFF 0%, #F8F3F0 100%);
             border: 1px solid #EFEAE6;
@@ -53,9 +53,67 @@
         .demo-hero__desc {
             font-size: 14.5px;
             color: #666666;
-            max-width: 520px;
+            max-width: 560px;
             margin: 0 auto;
             line-height: 1.65;
+        }
+
+        /* Không gian nội dung mẫu để cuộn kiểm tra Shrink-on-Scroll Header */
+        .demo-section {
+            max-width: 1320px;
+            margin: 0 auto 40px;
+            padding: 0 24px;
+        }
+
+        .demo-section__heading {
+            font-family: 'Playfair Display', serif;
+            font-size: 26px;
+            font-weight: 500;
+            color: #222222;
+            margin: 0 0 20px;
+        }
+
+        .demo-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 24px;
+        }
+
+        .demo-card {
+            background: #FFFFFF;
+            border: 1px solid #EFEAE6;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .demo-card__media {
+            height: 320px;
+            background: linear-gradient(160deg, #F4ECE8 0%, #E9DDD7 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #4B0F15;
+            font-family: 'Playfair Display', serif;
+            font-style: italic;
+            font-size: 18px;
+        }
+
+        .demo-card__body {
+            padding: 16px 18px 20px;
+        }
+
+        .demo-card__name {
+            font-size: 14.5px;
+            font-weight: 600;
+            margin: 0 0 6px;
+            color: #222222;
+        }
+
+        .demo-card__price {
+            font-size: 14px;
+            font-weight: 700;
+            color: #4B0F15;
+            margin: 0;
         }
     </style>
 
@@ -68,7 +126,7 @@
     <div id="root"></div>
 
     <script type="text/babel">
-    const { useState } = React;
+    const { useState, useEffect, useRef } = React;
 
     /* Bộ Lucide Icons nét mảnh chuẩn SVG */
     const IconPhone = ({ size = 14, strokeWidth = 1.8 }) => (
@@ -201,6 +259,60 @@
       const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
       const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
       const [expandedMenu, setExpandedMenu] = useState(null);
+      const [isScrolled, setIsScrolled] = useState(false);
+      const headerRef = useRef(null);
+
+      useEffect(() => {
+        let ticking = false;
+
+        const syncHeaderOffset = () => {
+          if (!headerRef.current) return;
+          if (window.innerWidth >= 1024 && !headerRef.current.classList.contains('is-scrolled')) {
+            document.documentElement.style.setProperty(
+              '--hh-header-offset-desktop',
+              `${headerRef.current.offsetHeight}px`
+            );
+          }
+        };
+
+        const updateScrollState = () => {
+          const currentScrollY = window.scrollY || window.pageYOffset;
+
+          if (window.innerWidth < 1024) {
+            setIsScrolled(false);
+          } else {
+            setIsScrolled((prev) => {
+              if (!prev && currentScrollY > 60) return true;
+              if (prev && currentScrollY < 20) return false;
+              return prev;
+            });
+          }
+          ticking = false;
+        };
+
+        const onScroll = () => {
+          if (!ticking) {
+            window.requestAnimationFrame(updateScrollState);
+            ticking = true;
+          }
+        };
+
+        const onResize = () => {
+          syncHeaderOffset();
+          updateScrollState();
+        };
+
+        syncHeaderOffset();
+        updateScrollState();
+
+        window.addEventListener('scroll', onScroll, { passive: true });
+        window.addEventListener('resize', onResize, { passive: true });
+
+        return () => {
+          window.removeEventListener('scroll', onScroll);
+          window.removeEventListener('resize', onResize);
+        };
+      }, []);
 
       const handleSearchSubmit = (e) => {
         e.preventDefault();
@@ -211,7 +323,10 @@
 
       return (
         <>
-          <header className="hh-header">
+          <header
+            ref={headerRef}
+            className={`hh-header ${isScrolled ? 'is-scrolled' : ''}`}
+          >
             <div className="hh-header__container">
               {/* Mobile Left: Hamburger */}
               <div className="hh-mobile-left">
@@ -459,6 +574,17 @@
     }
 
     function App() {
+      const demoProducts = [
+        { id: 1, name: 'Đầm Lụa Tơ Tằm Cổ Đổ Velvet Wine', price: '1.890.000₫', tag: 'Nàng Thơ 2026' },
+        { id: 2, name: 'Áo Sơ Mi Organza Tay Phồng Thanh Lịch', price: '980.000₫', tag: 'Minimalist Chic' },
+        { id: 3, name: 'Chân Váy Xếp Ly Midi Dáng Chữ A', price: '1.150.000₫', tag: 'Office Luxury' },
+        { id: 4, name: 'Đầm Dạ Tiệc Trễ Vai Đính Ngọc Thủ Công', price: '2.450.000₫', tag: 'Evening Gown' },
+        { id: 5, name: 'Áo Blazer Tuytsi Dáng Chiết Eo Tinh Tế', price: '1.750.000₫', tag: 'Velvet Wine' },
+        { id: 6, name: 'Đầm Suông Lụa Satin Phối Nơ Cổ', price: '1.520.000₫', tag: 'Best Seller' },
+        { id: 7, name: 'Quần Âu Ống Suông Cạp Cao Tôn Dáng', price: '1.090.000₫', tag: 'Minimalist Chic' },
+        { id: 8, name: 'Set Áo Kiểu & Chân Váy Tweed Cao Cấp', price: '2.290.000₫', tag: 'New Arrival' },
+      ];
+
       return (
         <div>
           <Header wishlistCount={0} cartCount={0} />
@@ -466,9 +592,24 @@
             <div className="demo-hero__eyebrow">New Collection 2026</div>
             <h1 className="demo-hero__title">Vẻ Đẹp Tinh Giản &amp; Thanh Lịch</h1>
             <p className="demo-hero__desc">
-              Rê chuột vào các mục menu có mũi tên để xem hiệu ứng Dropdown, hoặc thu nhỏ cửa sổ trình duyệt xuống dưới 1024px để trải nghiệm giao diện Mobile.
+              Cuộn trang xuống để trải nghiệm hiệu ứng Shrink-on-Scroll Header mượt mà (~65% chiều cao ban đầu), rê chuột vào menu để kiểm tra Dropdown bám sát mép dưới, hoặc thu nhỏ trình duyệt dưới 1024px để xem giao diện Mobile.
             </p>
           </main>
+
+          <section className="demo-section">
+            <h2 className="demo-section__heading">Thiết Kế Nổi Bật Trong Tuần</h2>
+            <div className="demo-grid">
+              {demoProducts.map((item) => (
+                <article key={item.id} className="demo-card">
+                  <div className="demo-card__media">{item.tag}</div>
+                  <div className="demo-card__body">
+                    <h3 className="demo-card__name">{item.name}</h3>
+                    <p className="demo-card__price">{item.price}</p>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </section>
         </div>
       );
     }

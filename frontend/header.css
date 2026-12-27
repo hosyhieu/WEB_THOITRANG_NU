@@ -18,6 +18,9 @@
     --hh-search-bg: #F3F3F3;
     --hh-placeholder: #888888;
     --hh-transition: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    --hh-shrink-transition: 0.28s cubic-bezier(0.25, 0.8, 0.25, 1);
+    --hh-header-offset-desktop: 123px;
+    --hh-header-offset-mobile: 65px;
 }
 
 *,
@@ -26,16 +29,29 @@
     box-sizing: border-box;
 }
 
+/* Khoảng đệm bù trừ cho Fixed Header chống giật màn hình tuyệt đối */
+body {
+    padding-top: var(--hh-header-offset-desktop);
+}
+
 /* Header Wrapper */
 .hh-header {
-    position: sticky;
+    position: fixed;
     top: 0;
+    left: 0;
     z-index: 1000;
     width: 100%;
     background-color: var(--hh-bg);
     border-bottom: 1px solid #F0F0F0;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0);
     font-family: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, sans-serif;
     color: var(--hh-charcoal);
+    transition:
+        background-color var(--hh-shrink-transition),
+        box-shadow var(--hh-shrink-transition),
+        border-color var(--hh-shrink-transition),
+        backdrop-filter var(--hh-shrink-transition),
+        -webkit-backdrop-filter var(--hh-shrink-transition);
 }
 
 .hh-header__container {
@@ -46,6 +62,7 @@
     align-items: center;
     justify-content: space-between;
     gap: 32px;
+    transition: all var(--hh-shrink-transition);
 }
 
 /* ==========================================================================
@@ -57,6 +74,7 @@
     text-decoration: none;
     flex-shrink: 0;
     user-select: none;
+    transition: transform var(--hh-shrink-transition);
 }
 
 .hh-logo__text {
@@ -67,7 +85,9 @@
     color: var(--hh-wine);
     line-height: 1.15;
     white-space: nowrap;
-    transition: opacity var(--hh-transition);
+    transition:
+        opacity var(--hh-transition),
+        font-size var(--hh-shrink-transition);
 }
 
 .hh-logo:hover .hh-logo__text {
@@ -92,6 +112,7 @@
     gap: 20px;
     padding-bottom: 12px;
     border-bottom: 1px solid var(--hh-divider);
+    transition: all var(--hh-shrink-transition);
 }
 
 .hh-utility__item {
@@ -101,12 +122,12 @@
     text-decoration: none;
     color: var(--hh-black);
     white-space: nowrap;
-    transition: color var(--hh-transition);
+    transition: all var(--hh-shrink-transition);
 }
 
-    .hh-utility__item:hover {
-        color: var(--hh-wine);
-    }
+.hh-utility__item:hover {
+    color: var(--hh-wine);
+}
 
 .hh-utility__icon-circle {
     width: 28px;
@@ -118,7 +139,13 @@
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
-    transition: background-color var(--hh-transition), transform var(--hh-transition);
+    transition: all var(--hh-shrink-transition);
+}
+
+.hh-utility__icon-circle svg {
+    width: 14px;
+    height: 14px;
+    transition: all var(--hh-shrink-transition);
 }
 
 .hh-utility__item:hover .hh-utility__icon-circle {
@@ -132,7 +159,7 @@
     text-transform: uppercase;
     letter-spacing: 0.02em;
     color: var(--hh-black);
-    transition: color var(--hh-transition);
+    transition: all var(--hh-shrink-transition);
 }
 
 .hh-utility__item:hover .hh-utility__label {
@@ -144,7 +171,7 @@
     font-weight: 700;
     color: var(--hh-black);
     letter-spacing: 0.02em;
-    transition: color var(--hh-transition);
+    transition: all var(--hh-shrink-transition);
 }
 
 .hh-utility__item:hover .hh-utility__phone {
@@ -156,20 +183,21 @@
     position: relative;
     width: 40%;
     min-width: 210px;
+    height: 38px;
     display: flex;
     align-items: center;
     background-color: var(--hh-search-bg);
     border-radius: 6px;
-    padding: 8px 14px;
+    padding: 0 14px;
     border: 1px solid transparent;
-    transition: background-color var(--hh-transition), border-color var(--hh-transition), box-shadow var(--hh-transition);
+    transition: all var(--hh-shrink-transition);
 }
 
-    .hh-search:focus-within {
-        background-color: #FFFFFF;
-        border-color: var(--hh-wine);
-        box-shadow: 0 2px 10px rgba(75, 15, 21, 0.07);
-    }
+.hh-search:focus-within {
+    background-color: #FFFFFF;
+    border-color: var(--hh-wine);
+    box-shadow: 0 2px 10px rgba(75, 15, 21, 0.07);
+}
 
 .hh-search__input {
     width: 100%;
@@ -181,12 +209,13 @@
     color: var(--hh-charcoal);
     padding: 0;
     padding-right: 28px;
+    transition: font-size var(--hh-shrink-transition);
 }
 
-    .hh-search__input::placeholder {
-        color: var(--hh-placeholder);
-        font-weight: 400;
-    }
+.hh-search__input::placeholder {
+    color: var(--hh-placeholder);
+    font-weight: 400;
+}
 
 .hh-search__btn {
     position: absolute;
@@ -201,17 +230,24 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    transition: color var(--hh-transition), transform var(--hh-transition);
+    transition: all var(--hh-shrink-transition);
 }
 
-    .hh-search__btn:hover {
-        color: var(--hh-wine);
-        transform: translateY(-50%) scale(1.06);
-    }
+.hh-search__btn svg {
+    width: 17px;
+    height: 17px;
+    transition: all var(--hh-shrink-transition);
+}
+
+.hh-search__btn:hover {
+    color: var(--hh-wine);
+    transform: translateY(-50%) scale(1.06);
+}
 
 /* Bottom Row: Main Navigation */
 .hh-nav {
     padding-top: 12px;
+    transition: padding-top var(--hh-shrink-transition);
 }
 
 .hh-nav__list {
@@ -240,30 +276,35 @@
     color: var(--hh-charcoal);
     padding: 4px 0;
     white-space: nowrap;
-    transition: color var(--hh-transition);
+    transition: all var(--hh-shrink-transition);
 }
 
-    .hh-nav__link::after {
-        content: '';
-        position: absolute;
-        left: 0;
-        bottom: -2px;
-        width: 0;
-        height: 1.5px;
-        background-color: var(--hh-wine);
-        transition: width var(--hh-transition);
-    }
+.hh-nav__link::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    bottom: -2px;
+    width: 0;
+    height: 1.5px;
+    background-color: var(--hh-wine);
+    transition: width var(--hh-transition), bottom var(--hh-shrink-transition);
+}
 
 .hh-nav__item:hover > .hh-nav__link {
     color: var(--hh-wine);
 }
 
-    .hh-nav__item:hover > .hh-nav__link::after {
-        width: 100%;
-    }
+.hh-nav__item:hover > .hh-nav__link::after {
+    width: 100%;
+}
 
 .hh-nav__chevron {
-    transition: transform var(--hh-transition);
+    width: 14px;
+    height: 14px;
+    transition:
+        transform var(--hh-transition),
+        width var(--hh-shrink-transition),
+        height var(--hh-shrink-transition);
 }
 
 .hh-nav__item:hover .hh-nav__chevron {
@@ -277,19 +318,24 @@
     gap: 6px;
 }
 
-    .hh-nav__link--highlight::after {
-        background-color: var(--hh-wine);
-    }
+.hh-nav__link--highlight::after {
+    background-color: var(--hh-wine);
+}
 
 .hh-nav__gift-icon {
+    width: 16px;
+    height: 16px;
     flex-shrink: 0;
     transform: translateY(-1px);
+    transition:
+        width var(--hh-shrink-transition),
+        height var(--hh-shrink-transition);
 }
 
 /* Dropdown Menu */
 .hh-dropdown {
     position: absolute;
-    top: calc(100% + 12px);
+    top: calc(100% + 15px);
     left: 0;
     min-width: 230px;
     background-color: #FFFFFF;
@@ -302,19 +348,23 @@
     opacity: 0;
     visibility: hidden;
     transform: translateY(8px);
-    transition: opacity var(--hh-transition), transform var(--hh-transition), visibility var(--hh-transition);
+    transition:
+        opacity var(--hh-transition),
+        transform var(--hh-transition),
+        visibility var(--hh-transition),
+        top var(--hh-shrink-transition);
     z-index: 100;
 }
 
-    /* Invisible hover bridge so cursor never loses focus moving to dropdown */
-    .hh-dropdown::before {
-        content: '';
-        position: absolute;
-        top: -14px;
-        left: 0;
-        right: 0;
-        height: 14px;
-    }
+/* Invisible hover bridge so cursor never loses focus moving to dropdown */
+.hh-dropdown::before {
+    content: '';
+    position: absolute;
+    top: -16px;
+    left: 0;
+    right: 0;
+    height: 16px;
+}
 
 .hh-nav__item:hover .hh-dropdown,
 .hh-nav__item:focus-within .hh-dropdown {
@@ -335,11 +385,11 @@
     transition: background-color var(--hh-transition), color var(--hh-transition), padding-left var(--hh-transition);
 }
 
-    .hh-dropdown__link:hover {
-        background-color: var(--hh-wine-light);
-        color: var(--hh-wine);
-        padding-left: 22px;
-    }
+.hh-dropdown__link:hover {
+    background-color: var(--hh-wine-light);
+    color: var(--hh-wine);
+    padding-left: 22px;
+}
 
 .hh-dropdown__tag {
     font-size: 10px;
@@ -360,6 +410,7 @@
     align-items: center;
     gap: 16px;
     flex-shrink: 0;
+    transition: gap var(--hh-shrink-transition);
 }
 
 .hh-action {
@@ -385,7 +436,13 @@
     align-items: center;
     justify-content: center;
     color: var(--hh-black);
-    transition: border-color var(--hh-transition), color var(--hh-transition), transform var(--hh-transition), box-shadow var(--hh-transition);
+    transition: all var(--hh-shrink-transition);
+}
+
+.hh-action__circle svg {
+    width: 19px;
+    height: 19px;
+    transition: all var(--hh-shrink-transition);
 }
 
 .hh-action:hover .hh-action__circle {
@@ -410,7 +467,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    transition: background-color var(--hh-transition);
+    transition: all var(--hh-shrink-transition);
 }
 
 .hh-action:hover .hh-action__badge {
@@ -425,11 +482,155 @@
     color: var(--hh-black);
     letter-spacing: 0.02em;
     white-space: nowrap;
-    transition: color var(--hh-transition);
+    transition: all var(--hh-shrink-transition);
 }
 
 .hh-action:hover .hh-action__label {
     color: var(--hh-wine);
+}
+
+/* ==========================================================================
+   SHRINK-ON-SCROLL STATE — DESKTOP ONLY (>= 1024px)
+   Thu gọn tổng chiều cao Header từ ~123px xuống ~80px (~65%)
+   ========================================================================== */
+@media (min-width: 1024px) {
+    .hh-logo {
+        transform-origin: left center;
+    }
+
+    /* Khung bao Header khi cuộn */
+    .hh-header.is-scrolled {
+        background-color: rgba(255, 255, 255, 0.96);
+        -webkit-backdrop-filter: blur(8px);
+        backdrop-filter: blur(8px);
+        border-bottom-color: rgba(235, 235, 235, 0.85);
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+    }
+
+    .hh-header.is-scrolled .hh-header__container {
+        padding-top: 7px;
+        padding-bottom: 7px;
+        gap: 26px;
+    }
+
+    /* Cột Trái: Logo thu nhỏ đồng tỷ lệ ~20% */
+    .hh-header.is-scrolled .hh-logo {
+        transform: scale(0.8);
+    }
+
+    /* Cột Giữa - Hàng trên (Utility Bar) xích sát đường kẻ phân cách */
+    .hh-header.is-scrolled .hh-utility {
+        padding-bottom: 5px;
+        gap: 16px;
+    }
+
+    .hh-header.is-scrolled .hh-utility__item {
+        gap: 7px;
+    }
+
+    .hh-header.is-scrolled .hh-utility__icon-circle {
+        width: 22px;
+        height: 22px;
+    }
+
+    .hh-header.is-scrolled .hh-utility__icon-circle svg {
+        width: 11.5px;
+        height: 11.5px;
+    }
+
+    .hh-header.is-scrolled .hh-utility__label {
+        font-size: 11.5px;
+    }
+
+    .hh-header.is-scrolled .hh-utility__phone {
+        font-size: 14px;
+    }
+
+    .hh-header.is-scrolled .hh-search {
+        height: 31px;
+        padding: 0 12px;
+    }
+
+    .hh-header.is-scrolled .hh-search__input {
+        font-size: 12.5px;
+        padding-right: 24px;
+    }
+
+    .hh-header.is-scrolled .hh-search__btn {
+        right: 8px;
+    }
+
+    .hh-header.is-scrolled .hh-search__btn svg {
+        width: 14.5px;
+        height: 14.5px;
+    }
+
+    /* Cột Giữa - Hàng dưới (Main Navigation) xích sát lên & gọn chữ */
+    .hh-header.is-scrolled .hh-nav {
+        padding-top: 5px;
+    }
+
+    .hh-header.is-scrolled .hh-nav__link {
+        font-size: 12px;
+        padding: 2px 0;
+        gap: 4px;
+    }
+
+    .hh-header.is-scrolled .hh-nav__link--highlight {
+        gap: 5px;
+    }
+
+    .hh-header.is-scrolled .hh-nav__link::after {
+        bottom: -1px;
+    }
+
+    .hh-header.is-scrolled .hh-nav__chevron {
+        width: 12px;
+        height: 12px;
+    }
+
+    .hh-header.is-scrolled .hh-nav__gift-icon {
+        width: 14px;
+        height: 14px;
+    }
+
+    /* Bảng Dropdown bám sát mép dưới Header khi đã thu gọn (padding-bottom: 7px) */
+    .hh-header.is-scrolled .hh-dropdown {
+        top: calc(100% + 7px);
+    }
+
+    .hh-header.is-scrolled .hh-dropdown::before {
+        top: -9px;
+        height: 9px;
+    }
+
+    /* Cột Phải: Action Icons gọn mắt, chữ nhãn sắc nét */
+    .hh-header.is-scrolled .hh-actions {
+        gap: 12px;
+    }
+
+    .hh-header.is-scrolled .hh-action__circle {
+        width: 34px;
+        height: 34px;
+    }
+
+    .hh-header.is-scrolled .hh-action__circle svg {
+        width: 16px;
+        height: 16px;
+    }
+
+    .hh-header.is-scrolled .hh-action__badge {
+        width: 15px;
+        height: 15px;
+        font-size: 9.5px;
+        top: -2px;
+        right: -2px;
+    }
+
+    .hh-header.is-scrolled .hh-action__label {
+        margin-top: 3px;
+        font-size: 9.5px;
+    }
 }
 
 /* ==========================================================================
@@ -457,10 +658,10 @@
     transition: background-color var(--hh-transition), color var(--hh-transition);
 }
 
-    .hh-mobile-icon-btn:hover {
-        background-color: #F7F7F7;
-        color: var(--hh-wine);
-    }
+.hh-mobile-icon-btn:hover {
+    background-color: #F7F7F7;
+    color: var(--hh-wine);
+}
 
 .hh-mobile-icon-btn--cart {
     border-color: var(--hh-circle-border);
@@ -481,10 +682,10 @@
     z-index: 1100;
 }
 
-    .hh-drawer-backdrop.is-open {
-        opacity: 1;
-        visibility: visible;
-    }
+.hh-drawer-backdrop.is-open {
+    opacity: 1;
+    visibility: visible;
+}
 
 .hh-drawer {
     position: fixed;
@@ -501,9 +702,9 @@
     box-shadow: 8px 0 30px rgba(0, 0, 0, 0.12);
 }
 
-    .hh-drawer.is-open {
-        transform: translateX(0);
-    }
+.hh-drawer.is-open {
+    transform: translateX(0);
+}
 
 .hh-drawer__header {
     display: flex;
@@ -580,9 +781,9 @@
     color: #555555;
 }
 
-    .hh-drawer__sublink:hover {
-        color: var(--hh-wine);
-    }
+.hh-drawer__sublink:hover {
+    color: var(--hh-wine);
+}
 
 .hh-drawer__footer {
     padding: 16px 20px;
@@ -632,7 +833,21 @@
     }
 }
 
+@media (max-width: 1180px) and (min-width: 1024px) {
+    .hh-header.is-scrolled .hh-header__container {
+        gap: 18px;
+    }
+
+    .hh-header.is-scrolled .hh-nav__link {
+        font-size: 11.5px;
+    }
+}
+
 @media (max-width: 1023px) {
+    body {
+        padding-top: var(--hh-header-offset-mobile);
+    }
+
     .hh-center,
     .hh-actions {
         display: none;
@@ -677,16 +892,14 @@
         border-top: 1px solid transparent;
     }
 
-        .hh-mobile-search-bar.is-open {
-            max-height: 68px;
-            opacity: 1;
-            padding: 10px 16px 12px;
-            border-top-color: #F2F2F2;
-        }
+    .hh-mobile-search-bar.is-open {
+        max-height: 68px;
+        opacity: 1;
+        padding: 10px 16px 12px;
+        border-top-color: #F2F2F2;
+    }
 
-        .hh-mobile-search-bar .hh-search {
-            width: 100%;
-        }
-}
-
+    .hh-mobile-search-bar .hh-search {
+        width: 100%;
+    }
 }
